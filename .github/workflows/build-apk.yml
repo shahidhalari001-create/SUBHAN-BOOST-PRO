@@ -1,0 +1,36 @@
+name: Build SUBHAN BOOST PRO APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.7
+
+      - name: Extract project
+        run: |
+          mkdir project
+          unzip -o SUBHAN_BOOST_PRO_Android_Project.zip -d project
+
+      - name: Build APK
+        run: |
+          PROJECT_DIR=$(find "$GITHUB_WORKSPACE/project" -name settings.gradle -type f -exec dirname {} \; | head -1)
+          cd "$PROJECT_DIR"
+          gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SUBHAN-BOOST-PRO-APK
+          path: project/**/build/outputs/apk/debug/*.apk
